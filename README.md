@@ -207,7 +207,7 @@ Example body for creating an inbox:
 }
 ```
 
-Omit `localPart`, or set it to `null`, for a random address.
+Omit `localPart`, or set it to `null`, for a random address using lowercase letters and numbers, such as `quietotter1234@inbox.example.com`.
 
 Start with `/api/bootstrap`, using the bearer key. JSON bodies also require `Content-Type: application/json`; API requests do not require cookies or CSRF tokens. Set `permanent: true` to keep an address. Store keys in server-side secret settings, never in URLs or public browser code. Cross-origin browser access is not enabled. There are no outbound-mail endpoints. The website continues to support guest inboxes through separate cookie-protected routes.
 

@@ -10,7 +10,7 @@ public static partial class AddressRules
     private static readonly string[] Adjectives = ["quiet", "fresh", "happy", "swift", "mellow", "little", "bright", "kind", "mint", "clear", "soft", "sunny"];
     private static readonly string[] Nouns = ["otter", "fern", "cloud", "wren", "comet", "willow", "river", "panda", "maple", "pebble", "robin", "meadow"];
 
-    public static string RandomLocalPart() => $"{Adjectives[RandomNumberGenerator.GetInt32(Adjectives.Length)]}.{Nouns[RandomNumberGenerator.GetInt32(Nouns.Length)]}.{RandomNumberGenerator.GetInt32(1000, 10000)}";
+    public static string RandomLocalPart() => $"{Adjectives[RandomNumberGenerator.GetInt32(Adjectives.Length)]}{Nouns[RandomNumberGenerator.GetInt32(Nouns.Length)]}{RandomNumberGenerator.GetInt32(1000, 10000)}";
 
     public static string NormalizeLocalPart(string localPart)
     {
