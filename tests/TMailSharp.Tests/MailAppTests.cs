@@ -28,7 +28,7 @@ public sealed partial class MailAppTests : IAsyncLifetime
     private WebApplicationFactory<Program> _factory = null!;
     private MongoMailStore Store => _factory.Services.GetRequiredService<MongoMailStore>();
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
@@ -54,7 +54,7 @@ public sealed partial class MailAppTests : IAsyncLifetime
         await client.GetAsync("/health");
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _factory.DisposeAsync();
         await new MongoClient(_connection).DropDatabaseAsync(_database);

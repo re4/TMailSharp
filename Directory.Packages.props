@@ -12,7 +12,7 @@
     <PackageVersion Include="MimeKit" Version="5.0.0" />
     <PackageVersion Include="MongoDB.Driver" Version="3.14.1" />
     <PackageVersion Include="SmtpServer" Version="11.1.0" />
-    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
   </ItemGroup>
   <!-- Keep indirect dependencies current without adding unused application references. -->
