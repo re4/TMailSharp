@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0.403 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.404 AS build
 WORKDIR /source
 COPY Directory.Build.props Directory.Packages.props global.json ./
 COPY src/TMailSharp.Web/TMailSharp.Web.csproj src/TMailSharp.Web/
@@ -7,7 +7,7 @@ RUN dotnet restore src/TMailSharp.Web/TMailSharp.Web.csproj --locked-mode
 COPY src/TMailSharp.Web/ src/TMailSharp.Web/
 RUN dotnet publish src/TMailSharp.Web/TMailSharp.Web.csproj -c Release --no-restore -o /app
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.14
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.15
 WORKDIR /app
 COPY --from=build /app .
 RUN mkdir -p /app/keys /app/identity && chown $APP_UID:$APP_UID /app/keys /app/identity
