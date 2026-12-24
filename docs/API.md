@@ -34,7 +34,9 @@ An inbox includes `id`, `address`, `domain`, `createdAt`, `expiresAt`, and `isPe
 
 Use `localPart: null` or omit it for a random name. Custom names contain 3–40 lowercase ASCII letters, digits, dots, underscores, or hyphens and must start and end with a letter or digit. Consecutive dots and reserved address names are rejected. Use an available domain from `/api/bootstrap`.
 
-Message summaries include `id`, `sender`, `senderName`, `subject`, `preview`, `receivedAt`, `isRead`, and `attachmentCount`. Details include `textBody`, sanitized `htmlBody`, `recipient`, and attachment metadata (`id`, `fileName`, `size`). Binary attachments are only returned by their download endpoint.
+Message summaries include `id`, `sender`, `senderName`, `subject`, `preview`, `receivedAt`, `isRead`, and `attachmentCount`. Details include `textBody`, sanitized `htmlBody`, `hasRemoteImages`, `recipient`, and attachment metadata (`id`, `fileName`, `size`). Use the attachment endpoint to download files.
+
+`htmlBody` can include embedded PNG, JPEG, GIF, and WebP images as data URLs. When `hasRemoteImages` is true, the message also has hosted images. The default HTML omits their sources. Only request `/content?remote=1` after the reader opts in. Rendering that response can disclose the reader's IP address and open time to the image hosts.
 
 ## Status codes
 

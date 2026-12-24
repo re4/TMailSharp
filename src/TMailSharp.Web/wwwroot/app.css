@@ -1063,6 +1063,27 @@ main {
   width:11px;
   height:11px;
 }
+.remote-images {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 16px;
+  padding:12px 27px;
+  background:var(--info-background);
+  color:var(--info-text);
+  font-size:12px;
+  line-height:1.5;
+}
+.remote-images p {
+  flex:1 1 240px;
+}
+.remote-images button {
+  color:var(--accent);
+  font-weight:600;
+  padding:5px 0;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
 .detail-content {
   padding:22px 27px;
   min-height:250px;
@@ -1719,6 +1740,9 @@ main {
   }
   .message-tabs>span {
     font-size:8px;
+  }
+  .remote-images {
+    padding:12px 20px;
   }
   .detail-content {
     padding:16px;

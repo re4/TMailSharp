@@ -204,7 +204,7 @@ async function openMessage(messageId) {
   try {
     const detail = await api(`/mailboxes/${mailboxId}/messages/${messageId}`);
     if (mailboxId !== state.activeId) return;
-    state.detail = { ...detail, mailboxId };
+    state.detail = { ...detail, mailboxId, allowRemoteImages: false };
     const message = state.messages.find(m => m.id === messageId);
     if (message) message.isRead = true;
     renderMessages();
@@ -232,12 +232,17 @@ function showMessageBody(formatted) {
   container.replaceChildren();
   $('#html-tab').classList.toggle('active', formatted);
   $('#text-tab').classList.toggle('active', !formatted);
+  const remote = formatted && state.detail.allowRemoteImages;
+  $('#remote-blocked').hidden = remote;
+  $('#remote-allowed').hidden = !remote;
+  $('#remote-images').hidden = !formatted || !state.detail.hasRemoteImages || remote;
   if (formatted) {
     const iframe = document.createElement('iframe');
     iframe.title = 'Email content';
     iframe.setAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox');
     iframe.setAttribute('referrerpolicy', 'no-referrer');
-    iframe.src = `${mailboxBase}/mailboxes/${state.detail.mailboxId}/messages/${state.detail.id}/content?theme=${document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'}`;
+    const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+    iframe.src = `${mailboxBase}/mailboxes/${state.detail.mailboxId}/messages/${state.detail.id}/content?theme=${theme}${remote ? '&remote=1' : ''}`;
     container.append(iframe);
   } else container.append(element('pre', '', state.detail.textBody || 'This email has no text content.'));
 }
@@ -347,6 +352,11 @@ function initializeInbox() {
   }));
   $('#html-tab').addEventListener('click', () => showMessageBody(true));
   $('#text-tab').addEventListener('click', () => showMessageBody(false));
+  $('#load-remote-images').addEventListener('click', () => {
+    if (!state.detail?.hasRemoteImages) return;
+    state.detail.allowRemoteImages = true;
+    showMessageBody(true);
+  });
   $('#message-dialog').addEventListener('close', () => {
     if ($('#message-dialog').open) return;
     $('#detail-content').replaceChildren(); state.detail = null;

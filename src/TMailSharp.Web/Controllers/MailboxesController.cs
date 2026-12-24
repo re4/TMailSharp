@@ -83,7 +83,7 @@ public abstract class MailboxControllerBase(MongoMailStore store, MailboxAccess 
         var message = await store.RequireMessageAsync(id, messageId, ct);
         await store.MarkReadAsync(messageId, id, ct);
         return Ok(new { message.Id, message.Sender, message.SenderName, message.Recipient, message.Subject,
-            message.TextBody, message.HtmlBody, message.ReceivedAt, message.ExpiresAt, isRead = true,
+            message.TextBody, message.HtmlBody, hasRemoteImages = message.RemoteImages.Count > 0, message.ReceivedAt, message.ExpiresAt, isRead = true,
             attachments = message.Attachments.Select(a => new { a.Id, a.FileName, size = a.Content.Length }) });
     }
 
@@ -100,13 +100,22 @@ public abstract class MailboxControllerBase(MongoMailStore store, MailboxAccess 
     {
         await store.RequireMailboxAsync(id, Owner, ct);
         var message = await store.RequireMessageAsync(id, messageId, ct);
-        Response.Headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-popups allow-popups-to-escape-sandbox";
+        var remote = Request.Query["remote"] == "1" && message.RemoteImages.Count > 0;
+        var imageSources = remote ? "data: https:" : "data:";
+        Response.Headers["Content-Security-Policy"] = $"default-src 'none'; img-src {imageSources}; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-popups allow-popups-to-escape-sandbox";
         Response.Headers["X-Frame-Options"] = "SAMEORIGIN";
-        var light = Request.Query["theme"] == "light";
-        var colors = light ? "color:#1f2f4b;background:#fff" : "color:#d6e4f7;background:#0f192b";
-        return base.Content("<!doctype html><html><head><meta charset='utf-8'><style>body{margin:0;" + colors +
-            ";font:14px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}table{max-width:100%}pre{white-space:pre-wrap}</style></head><body>" +
-            message.HtmlBody + "</body></html>", "text/html; charset=utf-8");
+        var colors = Request.Query["theme"] == "light" ? "color:#1f2f4b;background:#fff" : "color:#d6e4f7;background:#0f192b";
+        var body = remote ? MailImages.WithRemoteImages(message) : message.HtmlBody;
+        return base.Content($$"""
+            <!doctype html><html><head><meta charset="utf-8"><style>
+            body{margin:0;{{colors}};font:14px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+            table{max-width:100%}
+            pre{white-space:pre-wrap}
+            img{max-width:100%;max-height:95vh;height:auto;vertical-align:middle;background:#fff;color:#1f2f4b}
+            /* The sanitizer normalizes white backgrounds to rgba. Keep inherited text legible in dark mode. */
+            [style*="background-color: rgba(255, 255, 255, 1)"]{color:#1f2f4b}
+            </style></head><body>{{body}}</body></html>
+            """, "text/html; charset=utf-8");
     }
 
     [HttpGet("mailboxes/{id}/messages/{messageId}/attachments/{attachmentId}")]

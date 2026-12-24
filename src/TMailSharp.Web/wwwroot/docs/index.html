@@ -175,20 +175,22 @@ console.log(inbox.address, result.messages);</code></pre></div>
   "subject": "Your verification code",
   "textBody": "Your code is 482 916.",
   "htmlBody": "&lt;p&gt;Your code is &lt;strong&gt;482 916&lt;/strong&gt;.&lt;/p&gt;",
+  "hasRemoteImages": false,
   "receivedAt": "2026-10-29T10:05:00Z",
   "isRead": true,
   "attachments": [
     { "id": "48d75ef667da4dd1b325c7539ad5b925", "fileName": "hello.txt", "size": 52 }
   ]
 }</code></pre></div>
-          <p><code>htmlBody</code> is sanitized; scripts, remote images, forms, and embedded content are removed. Render email in an isolated frame or show <code>textBody</code> as text. Attachment <code>size</code> is in bytes; file content comes from the download endpoint.</p>
+          <p>The sanitized <code>htmlBody</code> can contain embedded images as data URLs. It excludes scripts, forms, and remote image sources. Render email in an isolated frame or show <code>textBody</code> as text. Attachment <code>size</code> is in bytes. Use the download endpoint for files.</p>
           <div class="docs-code"><div class="docs-code-heading"><span>Bash / curl · Uses the quickstart variables</span></div><pre data-copyable aria-label="Read message command"><code>MESSAGE_ID='PASTE_MESSAGE_ID'
 curl --fail-with-body -sS -H "Authorization: Bearer $TMAIL_API_KEY" \
   "$BASE_URL/api/mailboxes/$MAILBOX_ID/messages/$MESSAGE_ID"</code></pre></div>
         </article>
         <article class="docs-endpoint" id="message-html">
           <h3><span class="docs-method">GET</span><code>/api/mailboxes/{id}/messages/{messageId}/content</code></h3>
-          <p>Returns a complete HTML document with <code>Content-Type: text/html; charset=utf-8</code> and a restrictive Content Security Policy. Fetch the HTML with your bearer key before rendering it in an isolated frame. Add <code>?theme=light</code> for light styling; the default is dark. This endpoint does not mark the message as read.</p>
+          <p>Returns a complete HTML document with <code>Content-Type: text/html; charset=utf-8</code> and a restrictive Content Security Policy. Fetch the HTML with your bearer key before rendering it in an isolated frame. Add <code>?theme=light</code> for light styling. The default is dark. This endpoint does not mark the message as read.</p>
+          <p>When <code>hasRemoteImages</code> is true, add <code>?remote=1</code> only if the reader chooses to load hosted images. The browser can then request HTTPS images directly, which may reveal the reader’s IP address and when they opened the email.</p>
         </article>
         <article class="docs-endpoint" id="download-attachment">
           <h3><span class="docs-method">GET</span><code>/api/mailboxes/{id}/messages/{messageId}/attachments/{attachmentId}</code></h3>

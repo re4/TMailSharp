@@ -342,7 +342,7 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the request, storage, and 
 
 - Guest sessions and registered accounts isolate inbox access, but mail is **not end-to-end encrypted**. Server and database administrators can access stored messages.
 - Clearing a guest cookie loses access to its temporary inboxes. Registered users can sign back in to reach their account-owned addresses. Temporary addresses are unsuitable for accounts that need long-term recovery.
-- HTML is sanitized and isolated; remote images, scripts, forms, and embedded content are blocked. Attachments are downloaded as files.
+- The formatted reader shows embedded images, including QR codes, inside a sandbox. Scripts and forms stay blocked. **Load remote images** allows HTTPS images for the current view only. Loading them can reveal your IP address and when you opened the email to the sender. Attachments download as files.
 - The app includes request and storage limits, but no spam classifier, antivirus scanner, or durable inbound mail queue. Use a mail gateway for those services in a public deployment.
 - Use HTTPS, authenticate MongoDB, keep database access private, and protect persistent keys and runtime configuration files.
 - Application expiry does not remove infrastructure backups. Set backup and log retention policies appropriate to the service you operate.

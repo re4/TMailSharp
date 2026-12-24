@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
-using AngleSharp.Html.Parser;
 using Ganss.Xss;
 using Microsoft.Extensions.Options;
 using MimeKit;
@@ -17,9 +16,16 @@ public sealed partial class MailProcessor(MongoMailStore store, IOptions<MailOpt
     {
         var sanitizer = new HtmlSanitizer();
         sanitizer.AllowedTags.Clear();
-        sanitizer.AllowedTags.UnionWith(["a", "p", "br", "div", "span", "strong", "b", "em", "i", "u", "s", "h1", "h2", "h3", "h4", "ul", "ol", "li", "blockquote", "pre", "code", "hr", "table", "thead", "tbody", "tr", "th", "td"]);
+        sanitizer.AllowedTags.UnionWith(["a", "p", "br", "div", "span", "strong", "b", "em", "i", "u", "s", "h1", "h2", "h3", "h4", "ul", "ol", "li", "blockquote", "pre", "code", "hr", "table", "thead", "tbody", "tr", "th", "td", "img"]);
         sanitizer.AllowedAttributes.Clear();
-        sanitizer.AllowedAttributes.UnionWith(["style", "title", "colspan", "rowspan", "align", "href"]);
+        sanitizer.AllowedAttributes.UnionWith(["style", "title", "colspan", "rowspan", "align", "href", "src", "alt"]);
+        // Keep these sources only on images for validation below. Never enable data: or cid: on links.
+        sanitizer.FilterUrl += (_, e) =>
+        {
+            if (e.Tag.LocalName == "img" && (e.OriginalUrl.StartsWith("cid:", StringComparison.OrdinalIgnoreCase)
+                || e.OriginalUrl.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase)))
+                e.SanitizedUrl = e.OriginalUrl;
+        };
         sanitizer.AllowedCssProperties.Clear();
         sanitizer.AllowedCssProperties.UnionWith(["color", "background-color", "font-family", "font-size", "font-weight", "text-align", "text-decoration", "line-height", "padding", "margin", "border", "border-color", "border-radius", "border-collapse", "width", "max-width"]);
         sanitizer.AllowedAtRules.Clear();
@@ -48,7 +54,8 @@ public sealed partial class MailProcessor(MongoMailStore store, IOptions<MailOpt
     {
         var sender = mime.From.Mailboxes.FirstOrDefault();
         var html = mime.HtmlBody ?? "";
-        var document = new HtmlParser().ParseDocument(_sanitizer.Sanitize(html));
+        using var document = _sanitizer.SanitizeDom(html);
+        var remoteImages = await MailImages.PrepareAsync(document, mime, options.Value.MaxMessageBytes, ct);
         foreach (var link in document.QuerySelectorAll("a"))
         {
             link.SetAttribute("target", "_blank");
@@ -63,7 +70,8 @@ public sealed partial class MailProcessor(MongoMailStore store, IOptions<MailOpt
         {
             Sender = sender?.Address ?? "unknown", SenderName = sender?.Name ?? "",
             Subject = string.IsNullOrWhiteSpace(mime.Subject) ? "(No subject)" : mime.Subject[..Math.Min(mime.Subject.Length, 998)],
-            Preview = preview[..Math.Min(preview.Length, 180)], TextBody = text, HtmlBody = html.Length > 0 ? safeHtml : ""
+            Preview = preview[..Math.Min(preview.Length, 180)], TextBody = text, HtmlBody = html.Length > 0 ? safeHtml : "",
+            RemoteImages = remoteImages
         };
         long attachmentBytes = 0;
         foreach (var attachment in mime.Attachments)

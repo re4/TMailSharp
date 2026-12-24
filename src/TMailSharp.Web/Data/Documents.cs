@@ -47,6 +47,7 @@ public sealed class MessageDocument
     public string Preview { get; set; } = "";
     public string TextBody { get; set; } = "";
     public string HtmlBody { get; set; } = "";
+    public List<string> RemoteImages { get; set; } = [];
     public DateTime ReceivedAt { get; set; } = DateTime.UtcNow;
     public DateTime ExpiresAt { get; set; }
     public bool IsRead { get; set; }

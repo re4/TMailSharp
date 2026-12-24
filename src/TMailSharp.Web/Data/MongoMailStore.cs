@@ -117,7 +117,8 @@ public sealed class MongoMailStore
 
     public Task<List<MessageDocument>> GetMessagesAsync(string mailboxId, CancellationToken ct) =>
         Messages.Find(x => x.MailboxId == mailboxId && x.ExpiresAt > DateTime.UtcNow)
-            .Project<MessageDocument>(Builders<MessageDocument>.Projection.Exclude(x => x.TextBody).Exclude(x => x.HtmlBody).Exclude("Attachments.Content"))
+            .Project<MessageDocument>(Builders<MessageDocument>.Projection.Exclude(x => x.TextBody).Exclude(x => x.HtmlBody)
+                .Exclude(x => x.RemoteImages).Exclude("Attachments.Content"))
             .SortByDescending(x => x.ReceivedAt).Limit(_options.MaxMessagesPerMailbox).ToListAsync(ct);
 
     public async Task<MessageDocument> RequireMessageAsync(string mailboxId, string messageId, CancellationToken ct) =>
